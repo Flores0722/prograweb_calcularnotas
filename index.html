@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Promedio Final — Vue + Bootstrap</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="bootstrap.min.css" rel="stylesheet"/>
+    <!-- Bootstrap Icons (opcional) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+
+    <style>
+      /* Fondo con gradiente animado */ 
+      :root{
+        --grad-1:#7c3aed; /* violeta */
+        --grad-2:#06b6d4; /* cian */
+        --grad-3:#22c55e; /* verde */
+        --grad-4:#f59e0b; /* ámbar */
+        --glass-bg: rgba(255,255,255,.12);
+        --glass-br: 18px;
+      }
+      html,body{ height:100%; }
+      body{
+        background: linear-gradient(135deg,var(--grad-1),var(--grad-2),var(--grad-3),var(--grad-4));
+        background-size: 300% 300%;
+        animation: flow 16s ease infinite;
+        color:#0b1220;
+      }
+      @keyframes flow{
+        0%{ background-position:0% 50%;}
+        50%{ background-position:100% 50%;}
+        100%{ background-position:0% 50%;}
+      }
+
+      /* Contenedor principal tipo “glassmorphism” */
+      .glass {
+        background: var(--glass-bg);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-radius: var(--glass-br);
+        border: 1px solid rgba(255,255,255,.25);
+        box-shadow: 0 20px 50px rgba(0,0,0,.25), inset 0 1px 1px rgba(255,255,255,.25);
+      }
+
+      /* Encabezado grande con texto degradado */
+      .brand-gradient {
+        background: linear-gradient(90deg, #ffffff, #e9e9ff, #fff6d6);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        text-shadow: 0 2px 16px rgba(0,0,0,.15);
+      }
+
+      /* Tarjetas coloreadas */
+      .card-color {
+        border: none;
+        border-radius: 1.25rem;
+        overflow: hidden;
+      }
+      .card-color .card-header{
+        background: linear-gradient(90deg, rgba(255,255,255,.35), rgba(255,255,255,.15));
+        border-bottom: 1px solid rgba(255,255,255,.35);
+        font-weight: 700;
+        letter-spacing:.4px;
+      }
+
+      /* Inputs y botones grandes */
+      .form-control-lg{
+        padding: 0.9rem 1.1rem;
+        font-size: 1.25rem;
+        border-radius: 1rem;
+        border: 1px solid rgba(255,255,255,.5);
+        background: rgba(255,255,255,.85);
+      }
+      .btn-xl{
+        padding: 1rem 1.5rem;
+        font-size: 1.25rem;
+        border-radius: 1rem;
+      }
+
+      /* Etiquetas bonitas */
+      .form-label{
+        font-weight: 700;
+        color: #061229;
+        text-shadow: 0 1px 0 rgba(255,255,255,.5);
+      }
+
+      /* Badge grande de estado */
+      .result-badge{
+        font-size:1.15rem;
+        padding:.65rem .9rem;
+        border-radius: 999px;
+      }
+
+      /* Barra progreso más alta */
+      .progress{ height: 1.25rem; background: rgba(0,0,0,.12); }
+      .progress-bar{
+        font-weight:700; letter-spacing:.4px;
+      }
+
+      /* Píldoras de pesos */
+      .chip{
+        display:inline-flex; align-items:center; gap:.35rem;
+        background: rgba(255,255,255,.75);
+        padding:.35rem .7rem; border-radius:999px; font-size:.95rem;
+        border:1px solid rgba(0,0,0,.08);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app" class="container py-5 py-lg-6">
+      <div class="row justify-content-center">
+        <div class="col-12 col-xl-9">
+          <div class="glass p-4 p-lg-5">
+            <!-- Header -->
+            <div class="d-flex align-items-center mb-4">
+              <i class="bi bi-mortarboard fs-1 me-3 text-white"></i>
+              <div>
+                <h1 class="display-5 mb-1 brand-gradient">Calculadora de Promedio Final</h1>
+                <p class="lead text-white-50 mb-0">
+                  3 Bloques <span class="chip"><i class="bi bi-pie-chart"></i>20% c/u</span> &nbsp;•&nbsp; Proyecto final <span class="chip"><i class="bi bi-trophy"></i>40%</span>
+                </p>
+              </div>
+            </div>
+
+            <!-- Tarjeta Formulario -->
+            <div class="card card-color shadow-lg mb-4">
+              <div class="card-header py-3">
+                <div class="d-flex align-items-center">
+                  <i class="bi bi-pencil-square me-2"></i>
+                  <span>Ingresa tus calificaciones(0–100)</span>
+                </div>
+              </div>
+              <div class="card-body p-4 p-lg-5 bg-white">
+                <form @submit.prevent="calcular">
+                  <div class="row g-4">
+                    <div class="col-12 col-md-4">
+                      <label for="b1" class="form-label">Bloque 1 (20%)</label>
+                      <input id="b1" type="number" class="form-control form-control-lg"
+                        v-model.number="notas.b1" min="0" max="100" step="0.01" placeholder="Ej. 85" required />
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <label for="b2" class="form-label">Bloque 2 (20%)</label>
+                      <input id="b2" type="number" class="form-control form-control-lg"
+                        v-model.number="notas.b2" min="0" max="100" step="0.01" placeholder="Ej. 90" required />
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <label for="b3" class="form-label">Bloque 3 (20%)</label>
+                      <input id="b3" type="number" class="form-control form-control-lg"
+                        v-model.number="notas.b3" min="0" max="100" step="0.01" placeholder="Ej. 70" required />
+                    </div>
+
+                    <div class="col-12">
+                      <label for="pf" class="form-label">Proyecto Final (40%)</label>
+                      <input id="pf" type="number" class="form-control form-control-lg"
+                        v-model.number="notas.pf" min="0" max="100" step="0.01" placeholder="Ej. 92" required />
+                      <div class="form-text mt-2">
+                        Se calcula un <strong>promedio ponderado</strong>. Valores válidos: 0 a 100.
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary btn-xl">
+                      <i class="bi bi-equal me-2"></i>Calcular promedio
+                    </button>
+                    <button type="button" class="btn btn-outline-dark btn-xl" @click="limpiar">
+                      <i class="bi bi-arrow-counterclockwise me-2"></i>Limpiar
+                    </button>
+                  </div>
+                </form>
+
+                <!-- Alertas -->
+                <div v-if="errores.length" class="alert alert-danger mt-4 mb-0" role="alert">
+                  <strong><i class="bi bi-exclamation-triangle-fill me-1"></i>Revisa:</strong>
+                  <ul class="mb-0">
+                    <li v-for="(e, i) in errores" :key="i">{{ e }}</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Resultado -->
+            <div v-if="mostrandoResultado" class="card card-color shadow-lg">
+              <div class="card-header py-3">
+                <div class="d-flex align-items-center">
+                  <i class="bi bi-bar-chart-line me-2"></i>
+                  <span>Resultado</span>
+                </div>
+              </div>
+              <div class="card-body p-4 p-lg-5 bg-white">
+                <div class="row align-items-center g-4">
+                  <div class="col-12 col-lg-5">
+                    <div class="display-4 fw-bold mb-1">{{ promedio.toFixed(2) }}</div>
+                    <div class="text-muted">Promedio final ponderado</div>
+                    <span class="badge result-badge mt-3"
+                      :class="promedio>=umbralAprobacion ? 'text-bg-success' : 'text-bg-danger'">
+                      <i class="bi" :class="promedio>=umbralAprobacion ? 'bi-emoji-smile' : 'bi-emoji-frown'"></i>
+                      {{ estado }}
+                    </span>
+
+                    <div class="progress mt-4" role="progressbar" :aria-valuenow="clamp(promedio)" aria-valuemin="0" aria-valuemax="100">
+                      <div class="progress-bar" :style="{ width: clamp(promedio) + '%' }">
+                        {{ clamp(promedio).toFixed(0) }}%
+                      </div>
+                    </div>
+
+                    <p class="text-muted small mt-2 mb-0">
+                      *Aprobación ≥ {{ umbralAprobacion }} (puedes cambiarlo en el código).
+                    </p>
+                  </div>
+
+                  <div class="col-12 col-lg-7">
+                    <div class="row g-3">
+                      <div class="col-12 col-sm-6">
+                        <div class="p-3 rounded-4" style="background:linear-gradient(135deg,#eef2ff,#e0e7ff); border:1px solid #c7d2fe;">
+                          <div class="fw-bold">Bloque 1</div>
+                          <div class="text-muted">20% del total</div>
+                          <div class="mt-1">{{ formatoPonderado(notas.b1, pesos.bloque) }}</div>
+                        </div>
+                      </div>
+                      <div class="col-12 col-sm-6">
+                        <div class="p-3 rounded-4" style="background:linear-gradient(135deg,#ecfeff,#cffafe); border:1px solid #a5f3fc;">
+                          <div class="fw-bold">Bloque 2</div>
+                          <div class="text-muted">20% del total</div>
+                          <div class="mt-1">{{ formatoPonderado(notas.b2, pesos.bloque) }}</div>
+                        </div>
+                      </div>
+                      <div class="col-12 col-sm-6">
+                        <div class="p-3 rounded-4" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7); border:1px solid #bbf7d0;">
+                          <div class="fw-bold">Bloque 3</div>
+                          <div class="text-muted">20% del total</div>
+                          <div class="mt-1">{{ formatoPonderado(notas.b3, pesos.bloque) }}</div>
+                        </div>
+                      </div>
+                      <div class="col-12 col-sm-6">
+                        <div class="p-3 rounded-4" style="background:linear-gradient(135deg,#fff7ed,#ffedd5); border:1px solid #fed7aa;">
+                          <div class="fw-bold">Proyecto Final</div>
+                          <div class="text-muted">40% del total</div>
+                          <div class="mt-1">{{ formatoPonderado(notas.pf, pesos.proyecto) }}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div> <!-- row -->
+              </div>
+            </div>
+
+            <!-- Pie -->
+            <div class="text-center mt-4">
+              <small class="text-white-50">
+                Hecho con Vue 3 + Bootstrap 5 (CDN). Diseño colorido y tamaños grandes para aula.
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vue 3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      const { createApp } = Vue;
+
+      createApp({
+        data() {
+          return {
+            notas: { b1: null, b2: null, b3: null, pf: null },
+            pesos: { bloque: 0.20, proyecto: 0.40 },
+            promedio: 0,
+            errores: [],
+            mostrandoResultado: false,
+            umbralAprobacion: 6.0
+          };
+        },
+        computed: {
+          estado() {
+            return this.promedio >= this.umbralAprobacion ? "Aprobado" : "Reprobado";
+          }
+        },
+        methods: {
+          validar() {
+            this.errores = [];
+            const campos = [
+              { k: "b1", nombre: "Bloque 1" },
+              { k: "b2", nombre: "Bloque 2" },
+              { k: "b3", nombre: "Bloque 3" },
+              { k: "pf",  nombre: "Proyecto Final" }
+            ];
+            for (const c of campos) {
+              const v = Number(this.notas[c.k]);
+              if (Number.isNaN(v)) {
+                this.errores.push(`Ingresa una nota válida para ${c.nombre}.`);
+              } else if (v < 0 || v > 100) {
+                this.errores.push(`${c.nombre} debe estar entre 0 y 100.`);
+              }
+            }
+            return this.errores.length === 0;
+          },
+          calcular() {
+            if (!this.validar()) {
+              this.mostrandoResultado = false;
+              return;
+            }
+            const { b1, b2, b3, pf } = this.notas;
+            const p = this.pesos;
+            this.promedio = b1 * p.bloque + b2 * p.bloque + b3 * p.bloque + pf * p.proyecto;
+            this.mostrandoResultado = true;
+          },
+          limpiar() {
+            this.notas = { b1: null, b2: null, b3: null, pf: null };
+            this.promedio = 0;
+            this.errores = [];
+            this.mostrandoResultado = false;
+          },
+          formatoPonderado(nota, peso) {
+            if (nota === null || Number.isNaN(Number(nota))) return "—";
+            return `${Number(nota).toFixed(2)} × ${Math.round(peso * 100)}% = ${(Number(nota) * peso).toFixed(2)}`;
+          },
+          clamp(v) {
+            if (Number.isNaN(v) || v === null) return 0;
+            return Math.max(0, Math.min(100, v));
+          }
+        }
+      }).mount("#app");
+    </script>
+  </body>
+</html>
