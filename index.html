@@ -129,7 +129,7 @@
               <div class="card-header py-3">
                 <div class="d-flex align-items-center">
                   <i class="bi bi-pencil-square me-2"></i>
-                  <span>Ingresa tus calificaciones(0–100)</span>
+                  <span>Ingresa tus calificaciones(0–10)</span>
                 </div>
               </div>
               <div class="card-body p-4 p-lg-5 bg-white">
@@ -138,25 +138,25 @@
                     <div class="col-12 col-md-4">
                       <label for="b1" class="form-label">Bloque 1 (20%)</label>
                       <input id="b1" type="number" class="form-control form-control-lg"
-                        v-model.number="notas.b1" min="0" max="100" step="0.01" placeholder="Ej. 85" required />
+                        v-model.number="notas.b1" min="0" max="10" step="0.01" placeholder="Ej. 8.5" required />
                     </div>
                     <div class="col-12 col-md-4">
                       <label for="b2" class="form-label">Bloque 2 (20%)</label>
                       <input id="b2" type="number" class="form-control form-control-lg"
-                        v-model.number="notas.b2" min="0" max="100" step="0.01" placeholder="Ej. 90" required />
+                        v-model.number="notas.b2" min="0" max="10" step="0.01" placeholder="Ej. 9.0" required />
                     </div>
                     <div class="col-12 col-md-4">
                       <label for="b3" class="form-label">Bloque 3 (20%)</label>
                       <input id="b3" type="number" class="form-control form-control-lg"
-                        v-model.number="notas.b3" min="0" max="100" step="0.01" placeholder="Ej. 70" required />
+                        v-model.number="notas.b3" min="0" max="10" step="0.01" placeholder="Ej. 7.0" required />
                     </div>
 
                     <div class="col-12">
                       <label for="pf" class="form-label">Proyecto Final (40%)</label>
                       <input id="pf" type="number" class="form-control form-control-lg"
-                        v-model.number="notas.pf" min="0" max="100" step="0.01" placeholder="Ej. 92" required />
+                        v-model.number="notas.pf" min="0" max="10" step="0.01" placeholder="Ej. 9.2" required />
                       <div class="form-text mt-2">
-                        Se calcula un <strong>promedio ponderado</strong>. Valores válidos: 0 a 100.
+                        Se calcula un <strong>promedio ponderado</strong>. Valores válidos: 0 a 10.
                       </div>
                     </div>
                   </div>
@@ -295,8 +295,8 @@
               const v = Number(this.notas[c.k]);
               if (Number.isNaN(v)) {
                 this.errores.push(`Ingresa una nota válida para ${c.nombre}.`);
-              } else if (v < 0 || v > 100) {
-                this.errores.push(`${c.nombre} debe estar entre 0 y 100.`);
+              } else if (v < 0 || v > 10) {
+                this.errores.push(`${c.nombre} debe estar entre 0 y 10.`);
               }
             }
             return this.errores.length === 0;
